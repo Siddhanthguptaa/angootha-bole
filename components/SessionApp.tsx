@@ -129,7 +129,8 @@ export default function SessionApp({ id }: { id: string }) {
 
   async function begin() {
     if (!config || !view) return;
-    const e = new VoiceEngine(id, config.voice, {
+    const demo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("demo") === "1";
+    const e = new VoiceEngine(id, demo ? "silent" : config.voice, {
       onUtterance: ({ text, lang: l, audioId }) => {
         setHeard(text);
         void send({ type: "utterance", text, lang: l, audioId });
@@ -139,6 +140,19 @@ export default function SessionApp({ id }: { id: string }) {
       onError: (m) => setError(m),
     });
     engine.current = e;
+    if (demo) {
+      // Scripted demo recorder: feed borrower lines as if heard, and read back what is on screen.
+      // eslint-disable-next-line react-hooks/immutability -- deliberate global, only with ?demo=1, for the video recorder
+      (window as unknown as { __demo: unknown }).__demo = {
+        say: (text: string) => {
+          setHeard(text);
+          return send({ type: "utterance", text, lang: null });
+        },
+        press: (value: "yes" | "no" | "repeat" | "next" | "resume") => send({ type: "button", value }),
+        sample: (sampleId: string) => pickSample(sampleId),
+        idle: () => chain.current,
+      };
+    }
     setStarted(true);
     shown.current = view;
     try {

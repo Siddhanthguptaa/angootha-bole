@@ -9,7 +9,8 @@ import type { Say } from "../flow/session";
 import type { Lang } from "../types";
 import { encodeWav } from "./wav";
 
-export type VoiceMode = "sarvam" | "browser";
+/** "silent": no mic, no audio. Lines step through instantly (used by the scripted demo recorder). */
+export type VoiceMode = "sarvam" | "browser" | "silent";
 export type EngineStatus = "idle" | "speaking" | "listening" | "hearing" | "thinking";
 
 export interface EngineCallbacks {
@@ -58,6 +59,7 @@ export class VoiceEngine {
 
   /** Must be called from a user gesture (tap) so audio + mic are allowed. */
   async start(): Promise<void> {
+    if (this.mode === "silent") return;
     this.audio = new Audio();
     this.audio.setAttribute("playsinline", "true");
     // Unlock audio on iOS/Android with a silent play.
@@ -149,7 +151,9 @@ export class VoiceEngine {
       aborted = true;
     };
     try {
-      if (this.mode === "sarvam") {
+      if (this.mode === "silent") {
+        lines.forEach((_, i) => onLine?.(i));
+      } else if (this.mode === "sarvam") {
         // Fetch all clips in parallel, play in order.
         const clips = lines.map((l) => this.fetchTts(l));
         for (let i = 0; i < lines.length && !aborted; i++) {
@@ -231,6 +235,7 @@ export class VoiceEngine {
   // ───────── listening ─────────
 
   listen() {
+    if (this.mode === "silent") return;
     this.listening = true;
     this.cb.onStatus("listening");
     this.armSilence();
