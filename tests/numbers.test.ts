@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hiInt, hiNumber, hiRupees } from "@/lib/speech/numbers-hi";
 import { knInt, knRupees } from "@/lib/speech/numbers-kn";
 import { parseNumbers, mentionsNumber } from "@/lib/speech/parse-number";
+import { render } from "@/lib/speech/render";
 
 describe("Hindi number words", () => {
   it.each([
@@ -35,6 +36,14 @@ describe("Kannada number words", () => {
     [120000, "ಒಂದು ಲಕ್ಷ ಇಪ್ಪತ್ತು ಸಾವಿರ"],
   ])("%i → %s", (n, w) => expect(knInt(n)).toBe(w));
   it("rupees", () => expect(knRupees(500)).toBe("ಐನೂರು ರೂಪಾಯಿ"));
+});
+
+describe("render: a model-written ₹ before a rupee slot is not doubled", () => {
+  it("₹{lit:500:rupees}", () => {
+    const r = render("हर किस्त पर ₹{lit:500:rupees} जुर्माना", {}, "hi", [500]);
+    expect(r.display).toBe("हर किस्त पर ₹500 जुर्माना");
+    expect(r.speak).toBe("हर किस्त पर पाँच सौ रुपये जुर्माना");
+  });
 });
 
 describe("parseNumbers (spoken → digits)", () => {

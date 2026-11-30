@@ -109,8 +109,10 @@ export function render(template: string, slots: SlotValues, lang: Lang, allowedL
       }
       return mode === "speak" ? speakValue(v, f, lang) : displayValue(v, f);
     });
-  const speak = sub("speak");
-  const display = sub("display");
+  // Model-written templates sometimes put their own "₹" before a rupee slot. The slot already carries
+  // the unit, so drop the duplicate: "₹₹500" on screen, "₹पाँच सौ रुपये" in speech.
+  const speak = sub("speak").replace(/₹\s*/g, "");
+  const display = sub("display").replace(/₹\s*₹/g, "₹");
   return { speak, display, missing };
 }
 

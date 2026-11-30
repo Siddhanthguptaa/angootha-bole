@@ -423,7 +423,7 @@ export async function step(session: Session, ev: FlowEvent, brain: Brain = {}): 
         const a = await brain.answer({ text, lang: s.lang, facts: s.facts, calc: s.calc });
         if (a) {
           const userNums = new Set(parseNumbers(text));
-          const heard = parseNumbers(a.heard).every((n) => userNums.has(n)) ? a.heard : text;
+          const heard = (parseNumbers(a.heard).every((n) => userNums.has(n)) ? a.heard : text).replace(/[\s?।.!,]+$/u, "");
           tell(must(s, "question_heard", { heard }));
           if (a.advice) {
             tell(must(s, "advice"));
