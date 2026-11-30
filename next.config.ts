@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // The sample route reads the sample paper images from disk at runtime.
   outputFileTracingIncludes: {
     "/api/session/[id]/sample": ["./public/samples/**/*"],
+    // Serverless Chromium's compressed binaries aren't JS imports, so tracing misses them.
+    "/api/proof/[id]": ["./node_modules/@sparticuz/chromium/bin/**/*"],
   },
   turbopack: {
     rules: {
