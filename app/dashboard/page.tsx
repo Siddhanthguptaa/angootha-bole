@@ -75,10 +75,10 @@ export default function Dashboard() {
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const load = useCallback(async (p: string) => {
+  const load = useCallback(async (p: string, quiet = false) => {
     const r = await fetch("/api/dashboard", { headers: { "x-pin": p } });
     if (!r.ok) {
-      setErr("That PIN didn't work. Check DASHBOARD_PIN in .env.local.");
+      if (!quiet) setErr("That PIN didn't work. Check DASHBOARD_PIN in .env.local.");
       setData(null);
       return;
     }
@@ -95,9 +95,9 @@ export default function Dashboard() {
     try {
       p = sessionStorage.getItem("pin");
     } catch {}
-    if (!p) return;
-    const saved = p;
-    const t = setTimeout(() => void load(saved), 0);
+    // Try the saved PIN, or no PIN at all: an open (demo) dashboard loads straight away.
+    const saved = p ?? "";
+    const t = setTimeout(() => void load(saved, true), 0);
     return () => clearTimeout(t);
   }, [load]);
 

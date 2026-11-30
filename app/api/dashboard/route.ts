@@ -18,7 +18,9 @@ function activeEnd(s: Session): string {
 
 export async function GET(req: Request) {
   const pin = req.headers.get("x-pin") ?? new URL(req.url).searchParams.get("pin");
-  if (pin !== (process.env.DASHBOARD_PIN || "1234")) return Response.json({ error: "bad pin" }, { status: 401 });
+  // No DASHBOARD_PIN configured = open dashboard (e.g. a public hackathon demo).
+  const required = process.env.DASHBOARD_PIN;
+  if (required && pin !== required) return Response.json({ error: "bad pin" }, { status: 401 });
 
   const all = (await listSessions()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const now = Date.now();
