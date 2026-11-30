@@ -6,7 +6,7 @@ import { newId, saveSession } from "@/lib/server/store";
 // (each session spends Claude + Sarvam credits).
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { agentName?: string; lenderBranch?: string; pin?: string };
-  const required = process.env.AGENT_PIN;
+  const required = process.env.OPEN_ACCESS === "1" ? undefined : process.env.AGENT_PIN;
   if (required && body.pin !== required) return json({ error: "Agent PIN required" }, 401);
   const s = newSession(newId(), newId(12), {
     agentName: body.agentName?.slice(0, 60),

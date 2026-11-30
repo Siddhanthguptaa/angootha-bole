@@ -9,6 +9,6 @@ export async function GET() {
     voice: sarvamEnabled() ? "sarvam" : "browser",
     llm: llmEnabled(),
     model: llmEnabled() ? MODEL() : null,
-    agentPinRequired: !!process.env.AGENT_PIN,
+    agentPinRequired: process.env.OPEN_ACCESS !== "1" && !!process.env.AGENT_PIN,
   });
 }
