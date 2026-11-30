@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored VAD / onnxruntime assets copied by scripts/copy-vad.mjs
+    "public/vad/**",
+    ".data/**",
   ]),
 ]);
 

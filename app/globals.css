@@ -1,26 +1,179 @@
 @import "tailwindcss";
 
+/* Angootha Bole: the bazaar calendar.
+   Marigold wall, white tear-off sheet stock, vermilion print, gold foil rules.
+   Peacock blue is reserved for "now": the voice, the current mark, the circled date.
+   Light only: sessions happen in bright rooms and outdoors on cheap screens. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --marigold: #f2a91b;
+  --marigold-deep: #d98e05;
+  --marigold-soft: #fbe3b0;
+  --sheet: #fffdf7;
+  --sheet-shade: #f6efdf;
+  --vermilion: #d7261e;
+  --vermilion-ink: #b01b14;
+  --gold: #c9a227;
+  --gold-soft: #e9d49a;
+  --peacock: #0b5e7a;
+  --peacock-deep: #07475d;
+  --peacock-soft: #d7eaf0;
+  --ink: #1d1410;
+  --ink-soft: #5a4a3c;
+  --leaf: #1f7a3a;
+  --leaf-soft: #e3f1e6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-marigold: var(--marigold);
+  --color-marigold-deep: var(--marigold-deep);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-sheet: var(--sheet);
+  --color-sheet-shade: var(--sheet-shade);
+  --color-vermilion: var(--vermilion);
+  --color-vermilion-ink: var(--vermilion-ink);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-peacock: var(--peacock);
+  --color-peacock-deep: var(--peacock-deep);
+  --color-peacock-soft: var(--peacock-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
+  --font-sans: var(--font-noto), var(--font-deva), var(--font-knda), "Nirmala UI", system-ui, sans-serif;
+  --font-display: var(--font-rozha), var(--font-tamma), var(--font-deva), "Nirmala UI", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--marigold);
+  color: var(--ink);
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "tnum" 1;
+}
+::selection {
+  background: var(--peacock);
+  color: var(--sheet);
+}
+* {
+  scrollbar-color: var(--marigold-deep) transparent;
+  caret-color: var(--peacock);
+}
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The tear-off sheet: white stock, a punched perforation along the top, gold-foil keyline. */
+.sheet {
+  position: relative;
+  background: var(--sheet);
+  border-radius: 6px;
+  box-shadow: 0 1px 0 var(--gold-soft), 0 10px 24px -12px rgba(90, 55, 0, 0.45);
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 7px;
+  height: 7px;
+  background: radial-gradient(circle, var(--marigold) 0 3px, transparent 3.5px) 0 0 / 14px 7px;
+  background-repeat: space no-repeat;
+  opacity: 0.85;
+}
+.sheet-rule {
+  border-top: 2px solid var(--gold);
+}
+/* Gold-foil keyline printed just inside the sheet edge, like a calendar's printed border. */
+.sheet {
+  outline: 2px solid var(--gold);
+  outline-offset: -6px;
+}
+/* A pad of sheets beneath the current one: two more sheets peeking out below. */
+.pad {
+  box-shadow:
+    0 1px 0 var(--gold-soft),
+    0 7px 0 -2px #f3ead6,
+    0 7px 0 -1px rgba(150, 110, 30, 0.25),
+    0 14px 0 -5px #eadfc4,
+    0 14px 0 -4px rgba(150, 110, 30, 0.22),
+    0 22px 30px -16px rgba(90, 55, 0, 0.55);
+}
+
+/* Signature: the sheet tears off the pad. */
+@keyframes tear {
+  0% { transform: none; opacity: 1; }
+  30% { transform: rotate(-2deg) translateY(6px); }
+  100% { transform: rotate(-9deg) translate(-12%, 115%); opacity: 0; }
+}
+.tearing {
+  animation: tear 420ms cubic-bezier(0.55, 0, 0.75, 0.25) forwards;
+  transform-origin: 85% 0;
+  pointer-events: none;
+}
+@keyframes settle {
+  from { transform: translateY(-4px); }
+  to { transform: none; }
+}
+.settle { animation: settle 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Voice: rings spread out from the thumbprint while she speaks; a marigold ring breathes while listening. */
+@keyframes ring {
+  from { transform: scale(1); opacity: 0.55; }
+  to { transform: scale(1.65); opacity: 0; }
+}
+.ring { animation: ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.ring-2 { animation-delay: 0.55s; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.12); opacity: 0.45; }
+}
+.breathe { animation: breathe 1.4s ease-in-out infinite; }
+@keyframes scan {
+  from { top: 4%; }
+  to { top: 92%; }
+}
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--peacock);
+  box-shadow: 0 0 18px 2px rgba(11, 94, 122, 0.55);
+  animation: scan 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes reprint {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.reprint { animation: reprint 360ms steps(6, end); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tearing { animation: none; opacity: 0; }
+  .ring, .ring-2, .breathe, .scanline, .settle, .reprint { animation: none; }
+}
+
+:focus-visible {
+  outline: 3px solid var(--peacock);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* Inside the peacock dock and the vermilion bands a peacock ring would vanish: use sheet white there.
+   Peacock buttons sitting on sheet stock keep the peacock ring (it contrasts with the sheet around them). */
+.dock :focus-visible,
+.bg-vermilion :focus-visible {
+  outline-color: var(--sheet);
 }

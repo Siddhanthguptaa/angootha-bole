@@ -6,21 +6,40 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "samples": "tsx scripts/make-samples.ts",
+    "eval": "tsx --env-file=.env.local scripts/eval.ts",
+    "copy-vad": "node scripts/copy-vad.mjs",
+    "predev": "node scripts/copy-vad.mjs",
+    "prebuild": "node scripts/copy-vad.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@ricky0123/vad-web": "^0.0.31",
+    "@sparticuz/chromium": "^158.0.0",
+    "@vercel/blob": "^2.9.0",
+    "lucide-react": "^1.83.0",
     "next": "16.4.6",
+    "onnxruntime-web": "^1.31.1",
+    "puppeteer-core": "^25.19.0",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }
